@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#4b7fe0"/>
+      <stop offset="0.55" stop-color="#21408a"/>
+      <stop offset="1" stop-color="#0a1430"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b6efff"/>
+      <stop offset="0.5" stop-color="#3aa0e8"/>
+      <stop offset="1" stop-color="#8a6bff"/>
+    </linearGradient>
+    <linearGradient id="globe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9ecff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8a6bff" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="laurel" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2c9d8a"/>
+      <stop offset="1" stop-color="#8ff0d1"/>
+    </linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#5a6580"/>
+      <stop offset="0.55" stop-color="#333b52"/>
+      <stop offset="1" stop-color="#1a1f30"/>
+    </linearGradient>
+    <radialGradient id="face" cx="45%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c7dcf0"/>
+    </radialGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd15c"/>
+      <stop offset="1" stop-color="#ef7d16"/>
+    </linearGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#fff0b8"/>
+      <stop offset="0.5" stop-color="#e2b45f"/>
+      <stop offset="1" stop-color="#b57e2c"/>
+    </linearGradient>
+    <clipPath id="disc">
+      <circle cx="128" cy="128" r="102"/>
+    </clipPath>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+  </defs>
+
+  <!-- base -->
+  <circle cx="128" cy="128" r="122" fill="#060b18" opacity="0.55"/>
+  <circle cx="128" cy="128" r="116" fill="#0a1226"/>
+  <circle cx="128" cy="128" r="110" fill="none" stroke="url(#rim)" stroke-width="2.5" opacity="0.5"/>
+  <circle cx="128" cy="128" r="105" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="101" fill="none" stroke="#d7f4ff" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- globe grid -->
+  <g clip-path="url(#disc)">
+    <g fill="none" stroke="url(#globe)" stroke-width="1.5">
+      <circle cx="128" cy="128" r="126"/>
+      <ellipse cx="128" cy="128" rx="88" ry="126"/>
+      <ellipse cx="128" cy="128" rx="48" ry="126"/>
+      <path d="M2 128 H254"/>
+      <path d="M8 88 Q128 66 248 88"/>
+      <path d="M8 168 Q128 190 248 168"/>
+      <path d="M30 50 Q128 86 226 50"/>
+      <path d="M30 206 Q128 170 226 206"/>
+    </g>
+    <!-- top light -->
+    <ellipse cx="128" cy="34" rx="96" ry="44" fill="#bfefff" opacity="0.22" filter="url(#soft)"/>
+  </g>
+
+  <!-- laurel wreath -->
+  <g fill="url(#laurel)">
+    <path d="M47 192 C24 152 26 110 52 78 C49 112 55 148 68 180 C62 184 54 188 47 192 Z"/>
+    <path d="M47 192 C24 152 26 110 52 78 C49 112 55 148 68 180 C62 184 54 188 47 192 Z" transform="translate(256 0) scale(-1 1)"/>
+  </g>
+  <g fill="none" stroke="#0c1630" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round">
+    <path d="M48 180 L40 166 M45 162 L36 148 M44 144 L36 130 M45 126 L38 112 M48 108 L42 96 M52 92 L48 82"/>
+    <path d="M208 180 L216 166 M211 162 L220 148 M212 144 L220 130 M211 126 L218 112 M208 108 L214 96 M204 92 L208 82"/>
+  </g>
+
+  <!-- paper plane -->
+  <g transform="translate(0 2)">
+    <path d="M118 58 L178 36 L158 72 L141 64 L133 82 L128 67 Z" fill="#f4fbff"/>
+    <path d="M118 58 L128 67 L178 36 Z" fill="#c8e8ff"/>
+    <path d="M128 67 L133 82 L142 64 Z" fill="#8ec3ee"/>
+    <path d="M128 67 L158 72 L178 36 Z" fill="#e2f5ff"/>
+  </g>
+  <!-- sparks -->
+  <g fill="#d8f6ff">
+    <path d="M62 62 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" opacity="0.9"/>
+    <path d="M199 84 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 z" opacity="0.75"/>
+    <path d="M196 148 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 z" opacity="0.55"/>
+  </g>
+
+  <!-- hooded duck mascot -->
+  <g>
+    <!-- hood -->
+    <path d="M62 207 C52 158 62 112 94 90 C110 79 146 79 162 90 C194 112 204 158 194 207 C170 219 86 219 62 207 Z" fill="url(#hood)" stroke="#0a0f1c" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M74 200 C66 158 74 120 100 101 C113 92 143 92 156 101" fill="none" stroke="#a9c2e6" stroke-opacity="0.34" stroke-width="4" stroke-linecap="round"/>
+    <path d="M82 203 C78 160 88 122 106 107" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- hood opening -->
+    <path d="M83 201 C79 154 92 117 128 115 C164 117 177 154 173 201 C150 211 106 211 83 201 Z" fill="#0a0e19"/>
+    <!-- duck head -->
+    <ellipse cx="119" cy="155" rx="36" ry="35" fill="url(#face)"/>
+    <path d="M88 146 Q102 124 126 124 Q146 124 155 140" fill="none" stroke="#9fbcd9" stroke-width="2" opacity="0.6"/>
+    <!-- eye -->
+    <ellipse cx="108" cy="146" rx="7.2" ry="10.5" fill="#141a26"/>
+    <circle cx="105.6" cy="141.8" r="2.7" fill="#ffffff"/>
+    <path d="M95 134 Q107 129 119 134" fill="none" stroke="#1b2231" stroke-width="3.4" stroke-linecap="round"/>
+    <!-- beak -->
+    <path d="M143 154 Q163 148 178 153 Q170 170 148 171 Q153 162 143 154 Z" fill="url(#beak)" stroke="#9c4c0c" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M150 162 Q162 164 172 158" fill="none" stroke="#9c4c0c" stroke-width="1.8" opacity="0.75"/>
+    <circle cx="158" cy="155" r="1.6" fill="#9c4c0c" opacity="0.8"/>
+    <!-- sleeve / hand holding mask -->
+    <path d="M150 190 Q156 198 168 199 L183 197 Q187 188 178 183 L162 180 Z" fill="#2f3750" stroke="#0a0f1c" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="160" cy="196" rx="12" ry="8.5" fill="#eef6ff" stroke="#9fbcd9" stroke-width="1.5"/>
+    <!-- guy fawkes mask -->
+    <g transform="rotate(-13 178 166)">
+      <path d="M152 162 C152 139 163 128 180 128 C197 128 208 139 208 162 C208 182 196 198 180 204 C164 198 152 182 152 162 Z" fill="url(#mask)" stroke="#6a4a1b" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M158 150 Q167 141 176 148" fill="none" stroke="#3a2810" stroke-width="3" stroke-linecap="round"/>
+      <path d="M184 148 Q193 141 202 150" fill="none" stroke="#3a2810" stroke-width="3" stroke-linecap="round"/>
+      <path d="M162 160 Q169 156 176 160" fill="none" stroke="#2f210d" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M184 160 Q191 156 198 160" fill="none" stroke="#2f210d" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M180 151 L177 169 Q180 172 183 169 Z" fill="#a8722a"/>
+      <path d="M162 176 Q168 183 175 178 Q180 174 185 178 Q192 183 198 176 Q194 189 185 186 Q180 183 175 186 Q166 189 162 176 Z" fill="#3a2810"/>
+      <path d="M180 188 Q185 196 180 202 Q175 196 180 188 Z" fill="#3a2810"/>
+      <path d="M158 160 Q160 168 166 172" fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+    </g>
+  </g>
+</svg>

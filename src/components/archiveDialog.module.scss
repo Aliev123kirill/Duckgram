@@ -1,0 +1,61 @@
+.Container {
+
+}
+
+.Media {
+  &.hasStories {
+    pointer-events: all;
+  }
+}
+
+.MediaContent {
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+  background: linear-gradient(#5CAFFA, #408ACF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: white;
+
+  overflow: hidden;
+
+  // :global(.night) & {
+  //   background: linear-gradient(#4a5259, #6a7475);
+  // }
+}
+
+.MediaImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.Title {
+  font-weight: var(--font-weight-bold);
+}
+
+.Subtitle {
+  color: var(--secondary-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unreadPeerTitle {
+  color: hsl(from var(--secondary-text-color) h s calc(l - 5));
+
+  font-weight: var(--font-weight-bold);
+
+  :global(.night) & {
+    color: var(--primary-text-color);
+  }
+}
+
+.UnreadBadge {
+  flex-shrink: 0;
+  margin-inline-start: 0.5rem;
+}

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duckgram — проксирование</title>
+<style>
+  :root {
+    --bg: #17212b;
+    --card: #1e2c3a;
+    --card2: #232e3c;
+    --text: #f5f5f5;
+    --muted: #8b9aa8;
+    --accent: #3390ec;
+    --accent2: #2b7fd4;
+    --ok: #4dcd5e;
+    --warn: #f0a742;
+    --err: #e05d5d;
+    --border: #2b3a4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 22px 36px;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 2px;
+    letter-spacing: .2px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: none;
+    margin-top: 6px;
+    box-shadow: 0 0 0 3px rgba(139,154,168,.15);
+  }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(77,205,94,.18); }
+  .dot.err { background: var(--err); box-shadow: 0 0 0 3px rgba(224,93,93,.18); }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px rgba(240,167,66,.18); }
+  .status-text { flex: 1; min-width: 0; }
+  .status-note { color: var(--muted); font-size: 12.5px; margin-top: 4px; word-break: break-word; }
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .status-grid div { min-width: 0; }
+  .status-grid .k { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; }
+  .status-grid .v { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .tab-btn.active { background: var(--card2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 5px;
+  }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  input[type=text], input[type=number], input[type=password], textarea {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font: inherit;
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color .15s;
+  }
+  textarea { resize: vertical; min-height: 74px; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  .mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12.5px; }
+
+  button {
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font: inherit;
+    font-weight: 500;
+    color: #fff;
+    background: var(--card2);
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+    white-space: nowrap;
+  }
+  button:hover { background: #2b3949; }
+  button.primary { background: var(--accent); }
+  button.primary:hover { background: var(--accent2); }
+  button.danger { background: rgba(224,93,93,.16); color: #ff9b9b; }
+  button.danger:hover { background: rgba(224,93,93,.26); }
+  button.success { background: rgba(77,205,94,.18); color: #89ef96; }
+  button.success:hover { background: rgba(77,205,94,.28); }
+  button:disabled { opacity: .45; cursor: default; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .modes { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mode-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--muted);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .mode-btn strong { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 2px; }
+  .mode-btn span { font-size: 11.5px; color: var(--muted); white-space: normal; }
+  .mode-btn.active { border-color: var(--accent); background: rgba(51,144,236,.12); }
+  .mode-btn.active strong { color: #8dc8ff; }
+
+  .log {
+    background: #101922;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, 'Cascadia Mono', monospace;
+    font-size: 12.5px;
+    color: #c9d6e2;
+    min-height: 62px;
+    max-height: 240px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log .ok { color: var(--ok); }
+  .log .warn { color: var(--warn); }
+  .log .err { color: #ff8b8b; }
+
+  .hint {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: -2px 0 12px;
+  }
+  .hint code {
+    background: var(--card2);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+  }
+  .checkline { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+  .checkline input { accent-color: var(--accent); margin-top: 2px; }
+  .checkline b { color: var(--text); font-weight: 500; }
+  a { color: var(--accent); }
+  details { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 10px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  details summary:hover { color: var(--text); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background: #25384a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 560px) {
+    .status-grid { grid-template-columns: 1fr; }
+    .row { flex-direction: column; gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Duckgram · проксирование</h1>
+<div class="sub">Дональд Фикс работает вместе с Duckgram в фоне: без своего трея, окна и первого запуска. Все настройки — здесь.</div>
+
+<div class="tabs">
+  <button class="tab-btn" data-tab="external" type="button">Мой MTProto-прокси</button>
+  <button class="tab-btn active" data-tab="tgws" type="button">Дональд Фикс</button>
+</div>
+
+<div class="card">
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <div class="status-text">
+      <div id="statusTitle">Проверяю…</div>
+      <div class="status-note" id="statusNote"></div>
+    </div>
+  </div>
+  <div class="status-grid">
+    <div>
+      <div class="k">Активный способ</div>
+      <div class="v" id="statusMode">—</div>
+    </div>
+    <div>
+      <div class="k">Мост Duckgram</div>
+      <div class="v" id="statusBridge">—</div>
+    </div>
+    <div>
+      <div class="k">Цель моста</div>
+      <div class="v" id="statusTarget">—</div>
+    </div>
+    <div>
+      <div class="k">Дональд Фикс</div>
+      <div class="v" id="statusTgws">—</div>
+    </div>
+  </div>
+  <div class="modes" style="margin-top:14px">
+    <button class="mode-btn" data-mode="tgws" type="button">
+      <strong>Дональд Фикс</strong>
+      <span>Работает сам, без отдельной программы</span>
+    </button>
+    <button class="mode-btn" data-mode="external" type="button">
+      <strong>Мой MTProto-прокси</strong>
+      <span>Старый способ: свой host / port / secret</span>
+    </button>
+  </div>
+  <div class="checkline">
+    <input id="proxyEnabled" type="checkbox">
+    <label for="proxyEnabled" style="margin:0"><b>Включить проксирование в Duckgram</b><br>Мост подменяет транспорт клиента на выбранный способ.</label>
+  </div>
+  <div class="hint" style="margin-bottom:0">Дональд Фикс может быть запущен всегда, даже если активен старый способ. Переключение способа применяется после перезапуска Duckgram.</div>
+</div>
+
+<section class="tab" id="tab-external">
+  <div class="card">
+    <h2>Мой MTProto-прокси (старый способ)</h2>
+    <div class="row">
+      <div>
+        <label for="extHost">Адрес</label>
+        <input id="extHost" type="text" class="mono" placeholder="127.0.0.1" autocomplete="off" spellcheck="false">
+      </div>
+      <div style="flex:0 0 120px">
+        <label for="extPort">Порт</label>
+        <input id="extPort" type="number" class="mono" placeholder="1443" min="1" max="65535">
+      </div>
+    </div>
+    <label for="extSecret">Секрет (32 hex, можно вставить tg://proxy ссылку)</label>
+    <input id="extSecret" type="text" class="mono" placeholder="dd… или 32 символа hex" autocomplete="off" spellcheck="false">
+
+    <div class="row">
+      <div>
+        <label for="wsPort">Локальный WS-порт для Duckgram</label>
+        <input id="wsPort" type="number" class="mono" placeholder="14444" min="1024" max="65535">
+      </div>
+      <div style="flex:0 0 180px; display:flex; align-items:flex-end; padding-bottom:12px">
+        <div class="checkline" style="margin:0">
+          <input id="autoOpen" type="checkbox">
+          <label for="autoOpen" style="margin:0">Открывать страницу, если прокси выключен</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button id="testExtBtn" class="primary" type="button">Проверить</button>
+      <button id="saveExtBtn" type="button">Сохранить и сделать активным</button>
+      <button id="offBtn" class="danger" type="button">Выключить мост</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Результат проверки</h2>
+    <div class="log" id="extLog">Проверка ещё не запускалась.</div>
+  </div>
+</section>
+
+<section class="tab active" id="tab-tgws">
+  <div class="card">
+    <h2>Дональд Фикс</h2>
+    <div class="hint">
+      Локальный MTProto-прокси «Дональд Фикс» — форк TgWsProxy с открытым исходным кодом. Duckgram запускает
+      его скрыто и сам подключает к нему мост. Отдельный трей, окно и первый запуск не используются.
+    </div>
+
+    <div class="checkline">
+      <input id="tgwsEnabled" type="checkbox">
+      <label for="tgwsEnabled" style="margin:0"><b>Включить прокси «Дональд Фикс»</b><br>Разрешить запуск локального прокси.</label>
+    </div>
+    <div class="checkline">
+      <input id="tgwsAutoStart" type="checkbox">
+      <label for="tgwsAutoStart" style="margin:0"><b>Запускать вместе с Duckgram</b><br>Всегда работать в фоне и автоматически подниматься после сбоя.</label>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="tgwsHost">Адрес прослушивания</label>
+        <input id="tgwsHost" type="text" class="mono" placeholder="127.0.0.1" autocomplete="off" spellcheck="false">
+      </div>
+      <div style="flex:0 0 120px">
+        <label for="tgwsPort">Порт</label>
+        <input id="tgwsPort" type="number" class="mono" placeholder="1080" min="1" max="65535">
+      </div>
+    </div>
+
+    <label for="tgwsSecret">Секрет (32 hex)</label>
+    <div class="row" style="align-items:flex-start">
+      <input id="tgwsSecret" type="text" class="mono" placeholder="32 символа hex" autocomplete="off" spellcheck="false">
+      <button id="genSecretBtn" type="button" style="flex:0 0 auto; margin-bottom:12px">Сгенерировать</button>
+      <button id="importBtn" type="button" style="flex:0 0 auto; margin-bottom:12px">Взять из старого TgWsProxy</button>
+    </div>
+
+    <label for="tgwsDcIp">DC → IP (по одному в строке, формат DC:IP; можно очистить)</label>
+    <textarea id="tgwsDcIp" class="mono" spellcheck="false" placeholder="2:149.154.167.220&#10;4:149.154.167.220"></textarea>
+
+    <div class="row">
+      <div class="checkline">
+        <input id="tgwsCfproxy" type="checkbox">
+        <label for="tgwsCfproxy" style="margin:0">CF proxy fallback</label>
+      </div>
+      <div class="checkline">
+        <input id="tgwsH2" type="checkbox">
+        <label for="tgwsH2" style="margin:0">HTTP/2 для медиа</label>
+      </div>
+      <div class="checkline">
+        <input id="tgwsNoSecure" type="checkbox">
+        <label for="tgwsNoSecure" style="margin:0">Порт 80 для CF</label>
+      </div>
+      <div class="checkline">
+        <input id="tgwsForceTestDc" type="checkbox">
+        <label for="tgwsForceTestDc" style="margin:0">Тестовые DC</label>
+      </div>
+    </div>
+
+    <details>
+      <summary>Дополнительные настройки</summary>
+      <div class="row">
+        <div>
+          <label for="tgwsPool">Размер WS-пула</label>
+          <input id="tgwsPool" type="number" class="mono" min="0" max="32">
+        </div>
+        <div>
+          <label for="tgwsBuf">Буфер сокета, КБ</label>
+          <input id="tgwsBuf" type="number" class="mono" min="4" max="4096">
+        </div>
+      </div>
+      <label for="tgwsFakeTls">Fake TLS домен (пусто — выключено)</label>
+      <input id="tgwsFakeTls" type="text" class="mono" placeholder="example.com" autocomplete="off" spellcheck="false">
+      <label for="tgwsUserDomains">Свои CF-домены (через запятую или с новой строки)</label>
+      <textarea id="tgwsUserDomains" class="mono" spellcheck="false" placeholder="domain1.com, domain2.com"></textarea>
+      <label for="tgwsWorkerDomains">Cloudflare Worker домены</label>
+      <textarea id="tgwsWorkerDomains" class="mono" spellcheck="false" placeholder="worker.example.workers.dev"></textarea>
+      <div class="checkline">
+        <input id="tgwsVerbose" type="checkbox">
+        <label for="tgwsVerbose" style="margin:0">Подробный лог</label>
+      </div>
+    </details>
+
+    <div class="buttons" style="margin-top:4px">
+      <button id="testTgwsBtn" class="primary" type="button">Проверить</button>
+      <button id="startTgwsBtn" class="success" type="button">Запустить</button>
+      <button id="restartTgwsBtn" type="button">Перезапустить</button>
+      <button id="stopTgwsBtn" class="danger" type="button">Остановить</button>
+      <button id="saveTgwsBtn" type="button">Сохранить настройки</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Состояние и лог Дональда Фикса</h2>
+    <div class="log" id="tgwsLog">Лог ещё не загружен.</div>
+    <div class="buttons" style="margin-top:12px">
+      <button id="refreshLogBtn" type="button">Обновить лог</button>
+      <button id="openLogBtn" type="button">Открыть файл лога</button>
+    </div>
+  </div>
+</section>
+
+<div class="card">
+  <h2>Применение</h2>
+  <div class="hint">
+    Настройки моста и способа проксирования применяются к клиенту при перезапуске Duckgram.
+    Дональд Фикс при этом можно перезапускать отдельно, не закрывая клиент.
+  </div>
+  <div class="buttons">
+    <button id="relaunchBtn" class="primary" type="button">Перезапустить Duckgram</button>
+    <button id="refreshBtn" type="button">Обновить состояние</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  config: null,
+  status: null,
+  mode: 'tgws',
+  tab: 'tgws',
+  busy: false,
+  filled: false
+};
+
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+async function api(path, body) {
+  const response = await fetch('/api/proxy/' + path, {
+    method: 'POST',
+    headers: {'content-type': 'application/json'},
+    body: JSON.stringify(body || {})
+  });
+  let data = null;
+  try {
+    data = await response.json();
+  } catch(error) {}
+  if(!response.ok) {
+    throw new Error((data && data.error) || ('HTTP ' + response.status));
+  }
+  return data || {};
+}
+
+function setBusy(value) {
+  state.busy = !!value;
+  for(const id of [
+    'testExtBtn', 'saveExtBtn', 'offBtn', 'testTgwsBtn', 'startTgwsBtn',
+    'restartTgwsBtn', 'stopTgwsBtn', 'saveTgwsBtn', 'genSecretBtn',
+    'importBtn', 'refreshLogBtn', 'openLogBtn', 'relaunchBtn', 'refreshBtn'
+  ]) {
+    const el = $(id);
+    if(el) el.disabled = state.busy;
+  }
+}
+
+function logLine(boxId, text, kind) {
+  const box = $(boxId);
+  if(!box) return;
+  if(box.dataset.first !== '1') {
+    box.textContent = '';
+    box.dataset.first = '1';
+  }
+  const line = document.createElement('div');
+  if(kind) line.className = kind;
+  line.textContent = text;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function listToLines(value) {
+  return (Array.isArray(value) ? value : String(value || '').split(/[\s,;]+/))
+    .map((item) => String(item).trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+function linesToList(value) {
+  return String(value || '')
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function commaToList(value) {
+  return String(value || '')
+    .split(/[\s,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function setTab(name) {
+  state.tab = name === 'external' ? 'external' : 'tgws';
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === state.tab);
+  });
+  document.querySelectorAll('.tab').forEach((section) => {
+    section.classList.toggle('active', section.id === 'tab-' + state.tab);
+  });
+  try {
+    history.replaceState(null, '', '#' + state.tab);
+  } catch(error) {}
+}
+window.__setProxyTab = setTab;
+
+function setMode(mode) {
+  state.mode = mode === 'external' ? 'external' : 'tgws';
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  });
+}
+
+function fillExternal(config) {
+  const ext = config.external || {};
+  $('extHost').value = ext.host || '127.0.0.1';
+  $('extPort').value = ext.port || 1443;
+  $('extSecret').value = ext.secret || '';
+}
+
+function fillTgws(config) {
+  const t = config.tgws || {};
+  $('tgwsEnabled').checked = t.enabled !== false;
+  $('tgwsAutoStart').checked = t.autoStart !== false;
+  $('tgwsHost').value = t.host || '127.0.0.1';
+  $('tgwsPort').value = t.port || 1080;
+  $('tgwsSecret').value = t.secret || '';
+  $('tgwsDcIp').value = listToLines(t.dc_ip);
+  $('tgwsCfproxy').checked = t.cfproxy !== false;
+  $('tgwsH2').checked = t.h2 !== false;
+  $('tgwsNoSecure').checked = !!t.no_secure;
+  $('tgwsForceTestDc').checked = !!t.force_test_dc;
+  $('tgwsPool').value = Number.isFinite(Number(t.pool_size)) ? t.pool_size : 4;
+  $('tgwsBuf').value = t.buf_kb || 256;
+  $('tgwsFakeTls').value = t.fake_tls_domain || '';
+  $('tgwsUserDomains').value = (t.cfproxy_user_domain || []).join('\n');
+  $('tgwsWorkerDomains').value = (t.cfproxy_worker_domain || []).join('\n');
+  $('tgwsVerbose').checked = !!t.verbose;
+}
+
+function fillConfig(config) {
+  state.config = config;
+  setMode(config.mode || 'tgws');
+  $('proxyEnabled').checked = config.enabled !== false;
+  $('wsPort').value = config.wsPort || 14444;
+  $('autoOpen').checked = config.autoOpen !== false;
+  fillExternal(config);
+  fillTgws(config);
+  state.filled = true;
+}
+
+function readExternal() {
+  return {
+    host: $('extHost').value.trim() || '127.0.0.1',
+    port: Number($('extPort').value) || 1443,
+    secret: $('extSecret').value.trim()
+  };
+}
+
+function readTgws() {
+  return {
+    enabled: $('tgwsEnabled').checked,
+    autoStart: $('tgwsAutoStart').checked,
+    host: $('tgwsHost').value.trim() || '127.0.0.1',
+    port: Number($('tgwsPort').value) || 1080,
+    secret: $('tgwsSecret').value.trim(),
+    dc_ip: linesToList($('tgwsDcIp').value),
+    cfproxy: $('tgwsCfproxy').checked,
+    h2: $('tgwsH2').checked,
+    no_secure: $('tgwsNoSecure').checked,
+    force_test_dc: $('tgwsForceTestDc').checked,
+    pool_size: Number($('tgwsPool').value) || 0,
+    buf_kb: Number($('tgwsBuf').value) || 256,
+    fake_tls_domain: $('tgwsFakeTls').value.trim(),
+    cfproxy_user_domain: commaToList($('tgwsUserDomains').value),
+    cfproxy_worker_domain: commaToList($('tgwsWorkerDomains').value),
+    verbose: $('tgwsVerbose').checked
+  };
+}
+
+function collectConfig() {
+  return {
+    enabled: $('proxyEnabled').checked,
+    mode: state.mode,
+    wsPort: Number($('wsPort').value) || 14444,
+    autoOpen: $('autoOpen').checked,
+    external: readExternal(),
+    tgws: readTgws()
+  };
+}
+
+function renderStatus(status) {
+  state.status = status;
+  const tgws = status.tgws || {};
+  const dot = $('dot');
+  const activeTgws = status.mode === 'tgws';
+  const reallyOn = !!(status.enabled && status.running && status.targetReachable);
+  dot.className = 'dot' + (reallyOn ? ' on' : (status.enabled ? ' warn' : ''));
+
+  if(!status.enabled) {
+    $('statusTitle').textContent = 'Проксирование выключено';
+    $('statusNote').textContent = 'Duckgram подключается напрямую. Дональд Фикс может продолжать работать в фоне.';
+  } else if(reallyOn) {
+    $('statusTitle').textContent = activeTgws ? 'Дональд Фикс активен' : 'Мой MTProto-прокси активен';
+    $('statusNote').textContent = 'Мост Duckgram работает и видит цель.';
+  } else if(status.running) {
+    $('statusTitle').textContent = 'Мост запущен, но цель не отвечает';
+    $('statusNote').textContent = 'Проверьте порт, секрет и доступность Telegram.';
+  } else {
+    $('statusTitle').textContent = 'Мост не запущен';
+    $('statusNote').textContent = 'Сохраните настройки и перезапустите Duckgram.';
+  }
+
+  $('statusMode').textContent = activeTgws ? 'Дональд Фикс' : 'Мой MTProto-прокси';
+  $('statusBridge').textContent = status.running
+    ? 'ws://127.0.0.1:' + status.bridgePort
+    : 'выключен';
+  $('statusTarget').textContent = status.host + ':' + status.port +
+    (status.targetReachable ? ' · отвечает' : ' · нет ответа');
+
+  const tgwsText = (tgws.running ? 'работает' : 'остановлен') +
+    ' · ' + (tgws.host || '127.0.0.1') + ':' + (tgws.port || 1080) +
+    (tgws.managed ? ' · управляется Duckgram' : (tgws.running ? ' · внешний процесс' : ''));
+  $('statusTgws').textContent = tgwsText;
+  $('statusTgws').className = 'v ' + (tgws.running ? 'ok' : (tgws.autoStart ? 'warn' : ''));
+
+  if(tgws.lastError && !tgws.running) {
+    $('statusNote').textContent = tgws.lastError;
+  }
+}
+
+async function loadConfig() {
+  const result = await api('config');
+  fillConfig(result.config);
+}
+
+async function loadStatus() {
+  const status = await api('status');
+  renderStatus(status);
+  return status;
+}
+
+async function refreshAll() {
+  try {
+    await loadConfig();
+    await loadStatus();
+    toast('Состояние обновлено');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+}
+
+async function saveConfig(quiet) {
+  const result = await api('save', collectConfig());
+  await loadConfig();
+  renderStatus(result.status);
+  if(!quiet) {
+    toast('Сохранено. Перезапустите Duckgram, чтобы клиент применил способ проксирования.');
+  }
+  return result;
+}
+
+async function saveThen(action, body) {
+  setBusy(true);
+  try {
+    // * не переключаем активный способ: «Дональд Фикс» можно
+    // * запускать и перезапускать, даже когда активен старый MTProto-прокси.
+    const saved = await saveConfig(true);
+    if(action) {
+      const result = await api(action, body || {});
+      if(result.status) renderStatus(result.status);
+      if(result.ok === false) throw new Error(result.error || 'не удалось выполнить действие');
+    }
+    toast(saved.tgwsRestarted ? 'Сохранено, Дональд Фикс перезапущен' : 'Сохранено');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+    logLine('tgwsLog', 'Ошибка: ' + error.message, 'err');
+  }
+  setBusy(false);
+  await loadStatus().catch(() => {});
+}
+
+async function testProxy(target) {
+  setBusy(true);
+  const box = target === 'external' ? 'extLog' : 'tgwsLog';
+  logLine(box, '—— Проверка ———');
+  try {
+    const form = target === 'external' ? readExternal() : readTgws();
+    const result = await api('test', Object.assign({target}, form));
+    const tcp = result.tcp || {};
+    const ws = result.ws || {};
+    if(tcp.ok) {
+      logLine(box, 'Прокси → Telegram: отвечает (' + tcp.ms + ' мс)', 'ok');
+    } else {
+      logLine(box, 'Прокси → Telegram: ' + (tcp.error || 'нет ответа') + ' (' + (tcp.ms || 0) + ' мс)', 'warn');
+    }
+    if(ws.ok) {
+      logLine(box, 'Мост Duckgram → прокси: работает (' + ws.ms + ' мс)', 'ok');
+      logLine(box, 'Всё готово: можно сохранять и перезапускать Duckgram.', 'ok');
+    } else {
+      logLine(box, 'Мост Duckgram → прокси: ' + (ws.error || 'нет ответа') + ' (' + (ws.ms || 0) + ' мс)', ws.stage === 'bridge' ? 'warn' : 'err');
+      if(ws.stage === 'bridge') {
+        logLine(box, 'Локальная часть исправна, но мост смотрит на другой способ или Telegram не отвечает.', 'warn');
+      }
+    }
+  } catch(error) {
+    logLine(box, 'Ошибка проверки: ' + error.message, 'err');
+  }
+  setBusy(false);
+  await loadStatus().catch(() => {});
+}
+
+async function tgwsAction(action) {
+  setBusy(true);
+  try {
+    const payload = action === 'tgwsStart' ? {tgws: readTgws()} : {};
+    const result = await api(action, payload);
+    if(result.ok === false) throw new Error(result.error || 'действие не выполнено');
+    if(result.status) renderStatus(result.status);
+    toast(action === 'tgwsStart' ? 'Дональд Фикс запущен' :
+      action === 'tgwsStop' ? 'Дональд Фикс остановлен' :
+      action === 'tgwsRestart' ? 'Дональд Фикс перезапущен' : 'Готово');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+    logLine('tgwsLog', 'Ошибка: ' + error.message, 'err');
+  }
+  setBusy(false);
+  await loadStatus().catch(() => {});
+}
+
+async function loadTgwsLog() {
+  try {
+    const result = await api('tgwsLogs');
+    const box = $('tgwsLog');
+    box.dataset.first = '1';
+    box.textContent = result.lines || 'Лог пуст.';
+    box.scrollTop = box.scrollHeight;
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+}
+
+async function importTgws() {
+  setBusy(true);
+  try {
+    const result = await api('import');
+    if(!result.ok) throw new Error(result.error || 'конфиг не найден');
+    $('tgwsHost').value = result.host || '127.0.0.1';
+    $('tgwsPort').value = result.port || 1080;
+    $('tgwsSecret').value = result.secret || '';
+    $('tgwsDcIp').value = listToLines(result.dc_ip || []);
+    $('tgwsCfproxy').checked = result.cfproxy !== false;
+    $('tgwsH2').checked = result.h2 !== false;
+    $('tgwsPool').value = result.pool_size || 4;
+    $('tgwsBuf').value = result.buf_kb || 256;
+    $('tgwsFakeTls').value = result.fake_tls_domain || '';
+    logLine('tgwsLog', 'Данные взяты из отдельного TgWsProxy: ' + result.host + ':' + result.port, 'ok');
+    if(!result.running) logLine('tgwsLog', 'Сам TgWsProxy сейчас не запущен — нажмите «Запустить».', 'warn');
+    toast('Настройки перенесены');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+    logLine('tgwsLog', 'Импорт: ' + error.message, 'err');
+  }
+  setBusy(false);
+}
+
+async function generateSecret() {
+  try {
+    const result = await api('tgwsSecret');
+    $('tgwsSecret').value = result.secret || '';
+    toast('Новый секрет сгенерирован');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+}
+
+/* --- события --- */
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('.mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setMode(btn.dataset.mode);
+    setTab(btn.dataset.mode === 'external' ? 'external' : 'tgws');
+  });
+});
+
+$('refreshBtn').addEventListener('click', refreshAll);
+$('saveExtBtn').addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    setMode('external');
+    await saveConfig(false);
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+  setBusy(false);
+});
+$('saveTgwsBtn').addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    // * сохраняем только настройки «Дональд Фикс», активный способ не трогаем
+    await saveConfig(false);
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+  setBusy(false);
+});
+$('testExtBtn').addEventListener('click', () => testProxy('external'));
+$('testTgwsBtn').addEventListener('click', () => testProxy('tgws'));
+$('startTgwsBtn').addEventListener('click', () => saveThen('tgwsStart', {tgws: readTgws()}));
+$('restartTgwsBtn').addEventListener('click', () => saveThen('tgwsRestart'));
+$('stopTgwsBtn').addEventListener('click', () => tgwsAction('tgwsStop'));
+$('offBtn').addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    const result = await api('disable');
+    renderStatus(result);
+    $('proxyEnabled').checked = false;
+    toast('Мост выключен. Дональд Фикс остаётся в фоне, если включён автозапуск.');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+  setBusy(false);
+  await loadStatus().catch(() => {});
+});
+$('genSecretBtn').addEventListener('click', generateSecret);
+$('importBtn').addEventListener('click', importTgws);
+$('refreshLogBtn').addEventListener('click', loadTgwsLog);
+$('openLogBtn').addEventListener('click', async () => {
+  try {
+    const result = await api('tgwsOpenLog');
+    if(!result.ok) throw new Error(result.error || 'не удалось открыть лог');
+    toast('Лог: ' + result.path);
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+});
+$('relaunchBtn').addEventListener('click', async () => {
+  try {
+    await api('relaunch');
+  } catch(error) {
+    toast('Ошибка: ' + error.message);
+  }
+});
+
+(async function init() {
+  setTab((location.hash || '#tgws').replace('#', ''));
+  try {
+    await loadConfig();
+    await loadStatus();
+    await loadTgwsLog();
+  } catch(error) {
+    $('statusTitle').textContent = 'Нет связи с Duckgram';
+    $('statusNote').textContent = error.message;
+  }
+  setInterval(() => {
+    if(!state.busy) {
+      loadStatus().catch(() => {});
+    }
+  }, 5000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# Copyright (c) 1993-2009 Microsoft Corp.
+#
+# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
+#
+# This file contains the mappings of IP addresses to host names. Each
+# entry should be kept on an individual line. The IP address should
+# be placed in the first column followed by the corresponding host name.
+# The IP address and the host name should be separated by at least one
+# space.
+#
+# Additionally, comments (such as these) may be inserted on individual
+# lines or following the machine name denoted by a '#' symbol.
+#
+# For example:
+#
+#      102.54.94.97     rhino.acme.com          # source server
+#       38.25.63.10     x.acme.com              # x client host
+
+# localhost name resolution is handled within DNS itself.
+#	127.0.0.1       localhost
+#	::1             localhost
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# telegram-web-fix
+149.154.167.220 web.telegram.org
+149.154.167.220 webk.telegram.org
+149.154.167.220 weba.telegram.org
+149.154.167.220 kws2.web.telegram.org
+149.154.167.220 kws2-1.web.telegram.org
+149.154.167.220 kws4.web.telegram.org
+149.154.167.220 kws4-1.web.telegram.org
+149.154.167.220 zws2.web.telegram.org
+149.154.167.220 zws2-1.web.telegram.org
+149.154.167.220 zws4.web.telegram.org
+149.154.167.220 zws4-1.web.telegram.org
+149.154.167.220 venus.web.telegram.org
+149.154.167.220 venus-1.web.telegram.org
+149.154.167.220 pluto.web.telegram.org
+149.154.167.220 aurora.web.telegram.org
+149.154.167.220 vesta.web.telegram.org
+149.154.167.220 vesta-1.web.telegram.org
+149.154.167.220 flora.web.telegram.org
+
+0.0.0.0 apps.corel.com
+0.0.0.0 mc.corel.com
+0.0.0.0 origin-mc.corel.com
+0.0.0.0 iws.corel.com
+0.0.0.0 ipm.corel.com

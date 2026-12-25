@@ -1,0 +1,36 @@
+node_modules
+coverage
+__pycache__
+/dist
+/electron-dist
+**/.DS_Store
+stats.json
+certs
+public2
+public3
+.vscode
+session_name.session
+tasks.txt
+yarn.lock
+stats.html
+ssh.json
+archive.zip
+.idea
+.env.local
+src/langPackLocalVersion.ts
+/.ai
+tmp
+
+# Throw files you don't need in this folder
+ignore
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+.env
+.claude/bugs-cache
+
+# Локальный конфиг клиента (содержит секрет)
+login-notify/config.json
+login-notify/backup/
